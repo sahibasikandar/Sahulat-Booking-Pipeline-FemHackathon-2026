@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 740" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="740" fill="#ffffff"/>
+  <text x="700" y="42" text-anchor="middle" font-size="24" font-weight="bold" fill="#222">Sahulat Real-Time Bookings Pipeline</text>
+  <text x="700" y="64" text-anchor="middle" font-size="14" fill="#666">AWS (eu-north-1) + Snowflake + Power BI</text>
+
+  <!-- ROW 1 (ingest + route) -->
+  <rect x="40" y="90" width="220" height="90" rx="10" fill="#fde8d0" stroke="#d9822b" stroke-width="2"/>
+  <text x="150" y="123" text-anchor="middle" font-size="15" font-weight="bold">EventBridge rule</text>
+  <text x="150" y="147" text-anchor="middle" font-size="12">rate(1 minute)</text>
+
+  <rect x="310" y="90" width="220" height="90" rx="10" fill="#fde8d0" stroke="#d9822b" stroke-width="2"/>
+  <text x="420" y="123" text-anchor="middle" font-size="14" font-weight="bold">lambda_bookings_ingest</text>
+  <text x="420" y="147" text-anchor="middle" font-size="12">20-50 synthetic events</text>
+
+  <rect x="580" y="90" width="220" height="90" rx="10" fill="#dcefd6" stroke="#4a9a3a" stroke-width="2"/>
+  <text x="690" y="115" text-anchor="middle" font-size="15" font-weight="bold">S3 bucket</text>
+  <text x="690" y="136" text-anchor="middle" font-size="12">femhack-sahulat-cde-837728</text>
+  <text x="690" y="156" text-anchor="middle" font-size="11">raw/bookings/YYYY/MM/DD/HHMM.json</text>
+
+  <rect x="850" y="90" width="220" height="90" rx="10" fill="#f9d6e6" stroke="#c2377a" stroke-width="2"/>
+  <text x="960" y="115" text-anchor="middle" font-size="15" font-weight="bold">SNS (standard)</text>
+  <text x="960" y="138" text-anchor="middle" font-size="12">sahulat-raw-topic</text>
+  <text x="960" y="157" text-anchor="middle" font-size="11">ObjectCreated: raw/bookings/*.json</text>
+
+  <rect x="1120" y="90" width="220" height="90" rx="10" fill="#fde8d0" stroke="#d9822b" stroke-width="2"/>
+  <text x="1230" y="123" text-anchor="middle" font-size="14" font-weight="bold">sahulat_lambda_router</text>
+  <text x="1230" y="147" text-anchor="middle" font-size="12">adds source attribute</text>
+
+  <line x1="260" y1="135" x2="308" y2="135" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="530" y1="135" x2="578" y2="135" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="800" y1="135" x2="848" y2="135" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="1070" y1="135" x2="1118" y2="135" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- router down to FIFO topic -->
+  <line x1="1230" y1="180" x2="1230" y2="378" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- ROW 2 (load + report), right to left -->
+  <rect x="1120" y="380" width="220" height="90" rx="10" fill="#f9d6e6" stroke="#c2377a" stroke-width="2"/>
+  <text x="1230" y="412" text-anchor="middle" font-size="15" font-weight="bold">SNS FIFO topic</text>
+  <text x="1230" y="436" text-anchor="middle" font-size="12">sahulat-events.fifo</text>
+  <text x="1230" y="455" text-anchor="middle" font-size="11">MessageGroupId + dedup id</text>
+
+  <rect x="850" y="380" width="220" height="90" rx="10" fill="#f9d6e6" stroke="#c2377a" stroke-width="2"/>
+  <text x="960" y="408" text-anchor="middle" font-size="15" font-weight="bold">SQS FIFO queue</text>
+  <text x="960" y="430" text-anchor="middle" font-size="12">sahulat-bookings-queue.fifo</text>
+  <text x="960" y="450" text-anchor="middle" font-size="11">filter policy: source = bookings</text>
+
+  <rect x="580" y="380" width="220" height="90" rx="10" fill="#fde8d0" stroke="#d9822b" stroke-width="2"/>
+  <text x="690" y="408" text-anchor="middle" font-size="13" font-weight="bold">lambda_bookings_to_snowflake</text>
+  <text x="690" y="430" text-anchor="middle" font-size="12">poll up to 10 msgs, read files</text>
+  <text x="690" y="450" text-anchor="middle" font-size="11">MERGE, then delete messages</text>
+
+  <rect x="310" y="380" width="220" height="90" rx="10" fill="#d6e8f9" stroke="#2b78c2" stroke-width="2"/>
+  <text x="420" y="406" text-anchor="middle" font-size="15" font-weight="bold">Snowflake</text>
+  <text x="420" y="427" text-anchor="middle" font-size="11">SAHULAT_DB.CORE | X-Small WH</text>
+  <text x="420" y="447" text-anchor="middle" font-size="11">RAW_BOOKING_FILES &gt; STG &gt; BOOKINGS</text>
+
+  <rect x="40" y="380" width="220" height="90" rx="10" fill="#fff3b8" stroke="#c9a400" stroke-width="2"/>
+  <text x="150" y="412" text-anchor="middle" font-size="15" font-weight="bold">Power BI Desktop</text>
+  <text x="150" y="436" text-anchor="middle" font-size="12">VW_BOOKINGS</text>
+  <text x="150" y="455" text-anchor="middle" font-size="11">date table, measures, visuals</text>
+
+  <line x1="1120" y1="425" x2="1072" y2="425" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="850" y1="425" x2="802" y2="425" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="580" y1="425" x2="532" y2="425" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="310" y1="425" x2="262" y2="425" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- loader schedule (between rows) -->
+  <rect x="580" y="235" width="220" height="60" rx="10" fill="#fde8d0" stroke="#d9822b" stroke-width="2"/>
+  <text x="690" y="262" text-anchor="middle" font-size="14" font-weight="bold">EventBridge schedule</text>
+  <text x="690" y="282" text-anchor="middle" font-size="11">triggers loader</text>
+  <line x1="690" y1="295" x2="690" y2="378" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- ROW 3 -->
+  <rect x="580" y="600" width="220" height="90" rx="10" fill="#e6dcf5" stroke="#7a4cc2" stroke-width="2"/>
+  <text x="690" y="632" text-anchor="middle" font-size="15" font-weight="bold">Secrets Manager</text>
+  <text x="690" y="656" text-anchor="middle" font-size="12">Snowflake private key</text>
+  <text x="690" y="675" text-anchor="middle" font-size="11">key-pair auth (SAHULAT_LOADER)</text>
+  <line x1="690" y1="600" x2="690" y2="472" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+
+  <rect x="850" y="600" width="220" height="90" rx="10" fill="#f9d6e6" stroke="#c2377a" stroke-width="2"/>
+  <text x="960" y="632" text-anchor="middle" font-size="15" font-weight="bold">Dead-letter queue</text>
+  <text x="960" y="656" text-anchor="middle" font-size="12">sahulat-bookings-dlq.fifo</text>
+  <text x="960" y="675" text-anchor="middle" font-size="11">after repeated failed receives</text>
+  <line x1="960" y1="470" x2="960" y2="598" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+
+  <rect x="40" y="590" width="490" height="110" rx="10" fill="#f4f4f4" stroke="#999" stroke-width="1.5"/>
+  <text x="60" y="618" font-size="14" font-weight="bold">Cost and security controls</text>
+  <text x="60" y="642" font-size="12">- Warehouse X-Small, 60 s auto-suspend</text>
+  <text x="60" y="662" font-size="12">- Resource monitor SAHULAT_RM (5 credits / month)</text>
+  <text x="60" y="682" font-size="12">- Least-privilege SAHULAT_LOADER_ROLE, no passwords in code</text>
+
+  <rect x="1120" y="590" width="220" height="110" rx="10" fill="#f4f4f4" stroke="#999" stroke-width="1.5"/>
+  <text x="1140" y="618" font-size="14" font-weight="bold">Reliability</text>
+  <text x="1140" y="642" font-size="12">- Loader concurrency = 1</text>
+  <text x="1140" y="662" font-size="12">- MERGE on booking_id</text>
+  <text x="1140" y="682" font-size="12">- Delete only after MERGE</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNGRkNjc3Mi1hNzgzLTRlODgtYmUxNi0wZDFkOGM1Nzk2M2UAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLzrb1XPfCS2o/p9UZq8KacAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4MjAwZmI2Ny1hNGI4LTQxY2YtODY0OC03MDc1ZmJhN2JkNGZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoGXh3pYxB8u+QG+sCQob2zgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg3jjgHNIqlZ7J+yWzoyVjUxFoZJpB85Dae4DUcbbNWfWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFP/084I5g+vFaPa9vyHdAMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIA6Pkh1W6thZmGs2FDT4aUgS/Il4XjGdZSrAFNIHuY78ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR5XZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY0ZGQ2NzcyLWE3ODMtNGU4OC1iZTE2LTBkMWQ4YzU3OTYzZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMzMjU5YWE2LWNkNjctNDg2OC1iNjNiLTQzNTk3MWMyZGRhN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDeOOAc0iqVnsn7JbOjJWNTEWhkmkHzkNp7gNRxts1Z9aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg8MW0jUQN664hUvKSOJadVQPyyTLvT1rmzUHtcJWuRyuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgggv0hbjen2lbfuIJzcHgG4PgibaB/NDbGb2Lvc0QLJjB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMuwrl67ujN2VSyNrnkUaB+QYZz4Np+I5KGpOenIbFCP8TJE3qIIodSAbubVu8hViUrHX5BoJjJBnqY+leHqbf8=</c2pa:manifest></metadata></svg>

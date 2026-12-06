@@ -1,0 +1,3 @@
+# boto3 is already in the Lambda runtime. These two go into a Lambda layer.
+snowflake-connector-python
+cryptography

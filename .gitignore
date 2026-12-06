@@ -1,0 +1,16 @@
+# secrets: never commit
+*.pem
+*.p8
+*.key
+.env
+.env.*
+rsa_key*
+# python / lambda build output
+__pycache__/
+*.pyc
+*.zip
+layer/
+python/
+.venv/
+# keep the Power BI file out only if it is too large; remove this line to commit it
+# *.pbix
